@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Groeirapport LO</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root{--navy:#12324a;--blue:#126b8c;--sky:#eaf3f8;--ink:#172b3a;--muted:#5d6f7b;--line:#dbe3e9;--bg:#f5f7fa;--ok:#1b7f5a;--warn:#b8550f;--radius:12px}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.45}
+  header.top{background:linear-gradient(120deg,var(--navy),var(--blue));color:#fff;padding:28px 20px 36px}
+  header.top .wrap{max-width:1080px;margin:0 auto}
+  header.top h1{margin:0 0 6px;font-size:28px;letter-spacing:-.3px}
+  header.top p{margin:0;opacity:.92;max-width:760px}
+  header.top a{color:#fff}
+  .privacy{display:inline-block;margin-top:12px;background:rgba(255,255,255,.15);padding:5px 11px;border-radius:999px;font-size:13px}
+  main{max-width:1080px;margin:-18px auto 60px;padding:0 16px}
+  section.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;margin-bottom:16px;box-shadow:0 2px 8px #15304709}
+  h2{margin:0 0 4px;font-size:18px;display:flex;align-items:center;gap:10px}
+  h2 .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--sky);color:var(--navy);font-size:14px;font-weight:700}
+  h3{margin:20px 0 6px;font-size:15px}
+  .sub{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .drop{border:2px dashed #9cc3db;border-radius:var(--radius);padding:26px;text-align:center;background:var(--sky);cursor:pointer;transition:.15s}
+  .drop.over{background:#d4eaf7;border-color:var(--blue)}
+  .drop strong{color:var(--navy)}
+  .drop small{display:block;color:var(--muted);margin-top:4px}
+  .tablewrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+  th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600}
+  input[type=text],textarea,select{font:inherit;border:1px solid #c6d3dc;border-radius:8px;padding:6px 8px;background:#fff;color:var(--ink);width:100%}
+  textarea{min-height:60px;resize:vertical}
+  input.sm{max-width:130px}
+  label.f{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .grid .full{grid-column:1/-1}
+  @media (max-width:720px){.grid{grid-template-columns:1fr}}
+  button{font:inherit;border:0;border-radius:9px;padding:9px 16px;cursor:pointer;background:var(--sky);color:var(--navy);font-weight:600}
+  button.primary{background:var(--blue);color:#fff}
+  button.primary:hover{background:var(--navy)}
+  button.ghost{background:none;color:var(--muted);padding:4px 8px;font-weight:500}
+  button.ghost:hover{color:#b3261e}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;background:var(--sky);color:var(--navy);margin:1px 2px;white-space:nowrap}
+  .pill.warn{background:#fdeee3;color:var(--warn)}
+  .pill.ok{background:#e3f4ec;color:var(--ok)}
+  .pill.lv{color:#fff}
+  .msg{font-size:14px;padding:10px 12px;border-radius:9px;margin-top:12px}
+  .msg.err{background:#fdecea;color:#8c1d18}
+  .msg.info{background:#e3f4ec;color:#145c41}
+  .msg.warn{background:#fdeee3;color:#7a3a0a}
+  .empty{color:var(--muted);font-size:14px;padding:8px 0}
+  .muted{color:var(--muted)}
+  .small{font-size:12px}
+  iframe#preview{width:100%;height:80vh;border:1px solid var(--line);border-radius:var(--radius);background:#eee;margin-top:14px;display:none}
+  details summary{cursor:pointer;color:var(--navy);font-weight:600}
+  details{margin-top:12px;font-size:14px}
+  code{background:var(--sky);padding:1px 5px;border-radius:4px;font-size:13px}
+  td.name{font-weight:600}
+  .chk{width:18px;height:18px;vertical-align:middle}
+  .sport-msg{min-height:38px}
+  footer{max-width:1080px;margin:0 auto 30px;padding:0 16px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1>📈 Groeirapport LO</h1>
+  <p>Zet evaluaties uit <a href="https://tommadou.github.io/rubrics/" target="_blank" rel="noopener">lo-tools.be · rubrics</a> om in groeirapporten per sport: één A4 per leerling en per sport, met de evolutie over alle evaluatiemomenten en schooljaren heen.</p>
+  <span class="privacy">🔒 Alles gebeurt in je eigen browser. Er worden geen leerlinggegevens verstuurd.</span>
+</div></header>
+
+<main>
+  <section class="card">
+    <h2><span class="n">1</span>Bestanden opladen</h2>
+    <p class="sub">Sleep alle bestanden uit de rubriektool hierheen, van alle jaren en alle sporten door elkaar. Je kunt kiezen uit:
+      <b>Sessie bewaren</b> (<code>2026-12-14_Touwspringen.xlsx</code>, met rubriek erin, aanbevolen),
+      <b>Resultaten exporteren</b> (<code>…_resultaten.xlsx</code>) of
+      <b>Rubrics exporteren</b> (<code>LO-rubrics.xlsx</code>). Bij een resultatenbestand moet ook de rubriek opgeladen zijn.</p>
+    <div class="drop" id="drop">
+      <strong>Klik of sleep Excel-bestanden hierheen</strong>
+      <small>.xlsx – meerdere bestanden tegelijk mag</small>
+      <input type="file" id="fileInput" accept=".xlsx,.xls" multiple hidden>
+    </div>
+    <div id="loadMsg"></div>
+
+    <h3>Sporten (rubrieken)</h3>
+    <p class="sub" style="margin-bottom:6px">Vink aan voor welke sporten je een rapport wilt. Per sport kun je een eigen boodschap meegeven.</p>
+    <div id="sportList" class="tablewrap"></div>
+
+    <h3>Hoeveelheid meten (bv. aantal sprongen, afstand in meter, tijd)</h3>
+    <p class="sub" style="margin-bottom:8px">De techniek komt uit de rubriek. Een getal zoals het aantal sprongen houd je bij in een <b>meetblad</b>. Kies hieronder per sport wat je meet, download het meetblad (de aangevinkte leerlingen staan er al in), vul het in Excel in en laad het hierboven op. Doe dit elk jaar met dezelfde naam voor de meting.</p>
+    <div class="grid" style="grid-template-columns:1fr 1fr 1fr">
+      <div><label class="f" for="tplDate">Datum van de meting</label><input type="text" id="tplDate" placeholder="JJJJ-MM-DD"></div>
+      <div><label class="f" for="tplKlas">Klas</label><input type="text" id="tplKlas" placeholder="bv. 1ste lj"></div>
+      <div style="display:flex;align-items:end"><button id="btnTemplate">⬇ Meetblad downloaden</button></div>
+    </div>
+
+    <h3>Evaluatiemomenten</h3>
+    <p class="sub" style="margin-bottom:6px">Het schooljaar wordt afgeleid uit de datum (vanaf 1 september begint een nieuw schooljaar). Vul de klas in, bv. <em>3de leerjaar</em> of <em>3A</em>.</p>
+    <div id="momentList" class="tablewrap"></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">2</span>Gegevens op het rapport</h2>
+    <div class="grid">
+      <div><label class="f" for="school">Naam van de school</label><input type="text" id="school" placeholder="bv. VBS De Regenboog"></div>
+      <div><label class="f" for="teacher">Leerkracht LO</label><input type="text" id="teacher" placeholder="bv. meester Victor"></div>
+      <div class="full"><label class="f" for="message">Algemene boodschap op elk rapport (optioneel)</label>
+        <textarea id="message" placeholder="bv. Proficiat met je inzet! Blijf bewegen, ook buiten de les."></textarea></div>
+      <div class="full row" style="gap:18px">
+        <label class="row" style="gap:6px"><input type="checkbox" id="showNext" class="chk"> Toon „Mijn volgende stap” (het niveau erboven)</label>
+        <label class="row" style="gap:6px"><input type="checkbox" id="showNoteBox" class="chk"> Toon lijntjes voor een geschreven opmerking</label>
+        <label class="row" style="gap:6px"><input type="checkbox" id="showTotal" class="chk"> Toon het blok „Algemeen” (techniek + hoeveelheid)</label>
+        <label class="row" style="gap:6px">Techniekscore
+          <select id="techScale" style="width:auto"><option value="10">op 10</option><option value="20">op 20</option><option value="100">op 100</option><option value="orig">zoals de punten in de rubriek</option></select></label>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">3</span>Leerlingen</h2>
+    <p class="sub">Leerlingen worden over de jaren heen gekoppeld op naam. Is een naam in een ander jaar anders geschreven, koppel ze dan via „Zelfde leerling als…”. Een persoonlijke opmerking komt op al de rapporten van die leerling.</p>
+    <div class="row" style="margin-bottom:8px">
+      <button id="selAll">Alles aanvinken</button><button id="selNone">Niets aanvinken</button>
+      <input type="text" id="filter" placeholder="Zoek leerling…" style="max-width:220px">
+      <span class="muted" id="studentCount"></span>
+    </div>
+    <div id="studentList" class="tablewrap"></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">4</span>PDF maken</h2>
+    <p class="sub">Eén A4-pagina per leerling per aangevinkte sport. Een leerling zonder resultaten voor een sport krijgt voor die sport geen pagina.</p>
+    <div class="row">
+      <label class="row" style="gap:6px">Volgorde
+        <select id="order" style="width:auto"><option value="student">per leerling (alle sporten samen)</option><option value="sport">per sport</option></select></label>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="primary" id="btnPreview">👁 Voorbeeld</button>
+      <button class="primary" id="btnDownload">⬇ Download PDF</button>
+      <span class="muted" id="pageCount"></span>
+      <button id="btnClear" class="ghost" style="margin-left:auto">Alles wissen</button>
+    </div>
+    <iframe id="preview" title="Voorbeeld van de PDF"></iframe>
+
+    <details>
+      <summary>Hoe werkt het samen met de rubriektool?</summary>
+      <ol>
+        <li>Maak per sport een rubriek in <a href="https://tommadou.github.io/rubrics/" target="_blank" rel="noopener">lo-tools.be · rubrics</a>. De naam van de rubriek wordt de naam van de sport op het rapport, bv. <em>Touwspringen</em> of <em>Zwemmen – afstand</em>. De niveaus mag je vrij kiezen, en je mag er 2 tot 6 gebruiken.</li>
+        <li>Schrijf bij elk niveau een korte beschrijving. Die komt als „Wat ik nu kan” en „Mijn volgende stap” op het rapport.</li>
+        <li>Gebruik elk jaar <b>dezelfde rubrieknaam en dezelfde criteriumnamen</b>. Zo herkent deze pagina de evolutie.</li>
+        <li>Na het evalueren: kies <b>Bestanden → Sessie bewaren</b>. Dat bestand bevat alles: de rubriek, de datum, de afwezigen en de scores.</li>
+        <li>Bewaar de sessiebestanden van elk jaar op een vaste plek, bv. een gedeelde map per klas. Volgend jaar laad je ze allemaal opnieuw op, samen met het nieuwe bestand.</li>
+      </ol>
+      <p><b>Blok „Algemeen”:</b> bovenaan elk rapport staan per schooljaar de <b>techniekscore</b>, automatisch berekend uit de rubriek (standaard op 10), en de <b>hoeveelheid</b> uit het meetblad, bv. 30 → 38 sprongen. Telt meer gemeten jaar per jaar, dan is dat groei. Bij een tijd vink je „lager is beter” aan. Zijn er in één schooljaar meerdere metingen, dan telt de laatste.</p>
+      <p>Meerdere evaluaties binnen hetzelfde schooljaar, bv. een begin- en een eindmeting, verschijnen als aparte punten in de grafiek.</p>
+    </details>
+  </section>
+</main>
+<footer>Groeirapport LO • werkt met exports van lo-tools.be · rubrics • gegevens blijven op dit toestel</footer>
+
+<script>
+"use strict";
+/* ================= Toestand ================= */
+const STORE_KEY = "groeirapport_lo_v2";
+const DEFAULT_SETTINGS = {school:"",teacher:"",message:"",showNext:true,showNoteBox:true,showTotal:true,techScale:"10",order:"student"};
+let state = { library:{}, moments:[], settings:{...DEFAULT_SETTINGS}, notes:{}, aliases:{}, deselected:{}, sports:{} };
+function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){ console.warn("Opslaan mislukt", e); } }
+function load(){
+  try{ const s = JSON.parse(localStorage.getItem(STORE_KEY)||"null");
+    if(s){ state = Object.assign(state, s); state.settings = Object.assign({...DEFAULT_SETTINGS}, s.settings||{}); } }catch(e){}
+}
+
+/* ================= Hulpfuncties ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s??"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = s => String(s??"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[\\\/?*\[\]:]/g," ").replace(/\s+/g," ").trim();
+const clean = s => String(s??"").replace(/\r/g,"").trim();
+const uid = () => Math.random().toString(36).slice(2,10);
+const MONTHS = ["jan","feb","mrt","apr","mei","jun","jul","aug","sep","okt","nov","dec"];
+function schoolYearOf(iso){ const [y,m] = iso.split("-").map(Number); return m>=9 ? `${y}-${y+1}` : `${y-1}-${y}`; }
+function fmtDate(iso){ if(!iso) return ""; const [y,m,d] = iso.split("-"); return `${+d}/${+m}/${y}`; }
+function shortYear(sy){ return sy.replace(/^(\d{2})(\d{2})-(\d{2})(\d{2})$/,"$2-$4"); }
+function splitHeader(h){
+  const parts = String(h).split(/\s+[–—-]\s+/);
+  if(parts.length>=2) return {rubric: clean(parts[0]), criterion: clean(parts.slice(1).join(" – "))};
+  return {rubric:"", criterion: clean(h)};
+}
+function sheetRows(wb, name){ return XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:"",blankrows:false}); }
+function dateFromName(fileName){ const m = fileName.match(/(\d{4})[-_.](\d{2})[-_.](\d{2})/); return m ? `${m[1]}-${m[2]}-${m[3]}` : null; }
+function titleFromName(fileName){
+  return fileName.replace(/\.xlsx?$/i,"").replace(/^\d{4}[-_.]\d{2}[-_.]\d{2}[_-]?/,"").replace(/_resultaten$/i,"").replace(/[-_]+/g," ").trim();
+}
+
+/* ================= Rubriekbibliotheek =================
+   library[normName] = {name, levels[], criteria:[{name, desc[]}], mode, points[ci][li], maxScore, date}
+   levels[0] is het hoogste niveau. */
+function addToLibrary(r, date){
+  const k = norm(r.name);
+  const prev = state.library[k];
+  if(!prev || (date||"") >= (prev.date||"")) state.library[k] = {...r, date: date||""};
+}
+function findRubric(name){
+  const n = norm(name); if(!n) return null;
+  if(state.library[n]) return state.library[n];
+  // Rubriektool kort bladnamen in tot 27 tekens: zoek op begin van de naam
+  let best=null;
+  for(const k of Object.keys(state.library)) if(k.length>=20 && (n.startsWith(k) || k.startsWith(n)) && (!best || k.length>best.length)) best=k;
+  return best ? state.library[best] : null;
+}
+function sportKey(name){ const r = findRubric(name); return r ? norm(r.name) : norm(name); }
+function critIndex(rub, critName){ return rub ? rub.criteria.findIndex(c=>norm(c.name)===norm(critName)) : -1; }
+
+/* ================= Inlezen ================= */
+function readFile(file){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=e=>res(new Uint8Array(e.target.result)); r.onerror=rej; r.readAsArrayBuffer(file); }); }
+
+function isSession(wb){ return wb.SheetNames.includes("Sessie") && clean(sheetRows(wb,"Sessie")[0]?.[0])==="LO_EVALUATIE_SESSIE"; }
+function resultsSheet(wb){
+  for(const sn of wb.SheetNames){
+    const rows = sheetRows(wb, sn);
+    for(let i=0;i<Math.min(rows.length,8);i++){ const c = (rows[i]||[]).findIndex(v=>["leerling","naam"].includes(norm(v))); if(c>=0) return {sn, rows, hr:i, nameCol:c}; }
+  }
+  return null;
+}
+
+function parseRubricWorkbook(wb){
+  let config = [];
+  if(wb.SheetNames.includes("_Score-instellingen")){
+    const raw = sheetRows(wb,"_Score-instellingen");
+    if(clean(raw[0]?.[0])==="LO_RUBRIC_SCORES_V1") config = raw.slice(1);
+  }
+  const out = [];
+  for(const sn of wb.SheetNames){
+    if(sn==="_Score-instellingen") continue;
+    const a = sheetRows(wb, sn), header = a[0]||[];
+    const li = header.map((v,i)=>i>0&&clean(v)?i:-1).filter(i=>i>0);
+    const rows = a.slice(1).filter(x=>clean(x[0]));
+    if(!li.length || !rows.length) continue;
+    const levels = li.map(i=>clean(header[i]));
+    const r = { name: clean(sn), levels, criteria: rows.map(x=>({name:clean(x[0]), desc: li.map(i=>clean(x[i]))})), mode:"none", maxScore:20, points:[] };
+    r.points = r.criteria.map(()=>levels.map((_,n)=>levels.length-1-n));
+    for(const [sheet,mode,max,j,n,p] of config){
+      if(String(sheet)!==sn) continue;
+      if(["none","auto","manual"].includes(mode)) r.mode = mode;
+      if(max!=="" && +max>=1) r.maxScore = +max;
+      if(j!=="" && n!=="" && r.points[+j] && +n<levels.length && p!=="") r.points[+j][+n] = +p;
+    }
+    out.push(r);
+  }
+  return out;
+}
+
+function parseSession(wb, fileName){
+  const meta = Object.fromEntries(sheetRows(wb,"Sessie").slice(1).map(r=>[clean(r[0]), clean(r[1])]));
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(meta.Datum) ? meta.Datum : (dateFromName(fileName) || new Date().toISOString().slice(0,10));
+  // rubrieken
+  const map = new Map();
+  for(const [id,name,ni,level,ci,crit,desc] of sheetRows(wb,"Rubrics").slice(1)){
+    if(!id) continue;
+    if(!map.has(id)) map.set(id,{name:clean(name), levels:[], criteria:[], mode:"none", maxScore:20, points:[], manual:{}});
+    const r = map.get(id);
+    r.levels[+ni] = clean(level);
+    if(!r.criteria[+ci]) r.criteria[+ci] = {name:clean(crit), desc:[]};
+    r.criteria[+ci].desc[+ni] = clean(desc);
+  }
+  map.forEach(r=>{ r.points = r.criteria.map(()=>r.levels.map((_,n)=>r.levels.length-1-n)); });
+  if(wb.SheetNames.includes("Totaalscores")){
+    for(const [id,mode,j,n,p,i,manual,max] of sheetRows(wb,"Totaalscores").slice(1)){
+      const r = map.get(id); if(!r) continue;
+      if(["none","auto","manual"].includes(mode)) r.mode = mode;
+      if(max!=="" && +max>0) r.maxScore = +max;
+      if(j!=="" && n!=="" && r.points[+j] && p!=="") r.points[+j][+n] = +p;
+      if(i!=="" && manual!=="") r.manual[+i] = +manual;
+    }
+  }
+  // leerlingen
+  const studs = sheetRows(wb,"Leerlingen").slice(1).map(r=>({idx:+r[0], name:clean(r[1]), absent: +r[2]===1}));
+  const scores = {}; // `${id}|${i}` -> {ci: ni}
+  for(const [id,i,j,n] of sheetRows(wb,"Scores").slice(1)){
+    if(!map.has(id) || id==="" || i==="" || j==="" || n==="") continue;
+    (scores[id+"|"+(+i)] ||= {})[+j] = +n;
+  }
+  const rubrics = [...map.entries()];
+  rubrics.forEach(([,r])=>{ const {manual, ...lib} = r; addToLibrary(lib, date); });
+
+  const students = studs.filter(s=>s.name).map(s=>{
+    const sports = {};
+    for(const [id, r] of rubrics){
+      const sc = scores[id+"|"+s.idx];
+      const sk = norm(r.name);
+      if(s.absent){ sports[sk] = {absent:true}; continue; }
+      const crit = {}; let any=false, sum=0;
+      if(sc) for(const [ci, ni] of Object.entries(sc)){ const c = r.criteria[+ci]; if(!c) continue; crit[norm(c.name)] = {li:+ni, L:r.levels.length, levels:r.levels}; any=true; sum += +(r.points[+ci]?.[+ni])||0; }
+      let total = null;
+      if(r.mode==="auto" && any){ total = {v: Math.round(sum*100)/100, max: r.points.reduce((a,p)=>a+Math.max(0,...p.map(Number).filter(x=>!isNaN(x))),0)}; }
+      if(r.mode==="manual" && r.manual[s.idx]!==undefined){ total = {v:r.manual[s.idx], max:r.maxScore}; }
+      if(any || total) sports[sk] = {crit, total};
+    }
+    return {name:s.name, absent:s.absent, sports};
+  });
+  return { id:uid(), kind:"sessie", fileName, date, schoolYear: schoolYearOf(date), klas:"",
+           title: meta.Naam || titleFromName(fileName), sportNames: rubrics.map(([,r])=>r.name), students };
+}
+
+function parseResults(wb, fileName, lastModified){
+  const R = resultsSheet(wb); if(!R) return null;
+  const header = R.rows[R.hr];
+  const absentCol = header.findIndex(v=>norm(v)==="afwezig");
+  const cols = [];
+  header.forEach((v,ci)=>{
+    if(ci===R.nameCol || ci===absentCol || !clean(v)) return;
+    const {rubric, criterion} = splitHeader(v);
+    cols.push({ci, rubric, criterion, isTotal: norm(criterion)==="totaalscore"});
+  });
+  const date = dateFromName(fileName) || new Date(lastModified||Date.now()).toISOString().slice(0,10);
+  const students = [];
+  R.rows.slice(R.hr+1).forEach(r=>{
+    const name = clean(r[R.nameCol]); if(!name) return;
+    const absent = absentCol>=0 && ["ja","j","x","1","true","afwezig"].includes(norm(r[absentCol]));
+    const raw = {}; // rubricName -> {crit:{critName: rawVal}, total}
+    cols.forEach(c=>{
+      const v = r[c.ci]; if(v===""||v==null) return;
+      const e = raw[c.rubric] ||= {crit:{}, total:null};
+      if(c.isTotal){ const m = String(v).match(/([\d.,]+)\s*\/\s*([\d.,]+)/); if(m) e.total = {v:+m[1].replace(",","."), max:+m[2].replace(",",".")}; else if(!isNaN(+v)) e.total={v:+v,max:null}; }
+      else e.crit[c.criterion] = v;
+    });
+    students.push({name, absent, raw});
+  });
+  const sportNames = [...new Set(cols.map(c=>c.rubric))];
+  return { id:uid(), kind:"resultaten", fileName, date, schoolYear: schoolYearOf(date), klas:"", title: titleFromName(fileName), sportNames, students };
+}
+
+function parseMeasurements(wb, fileName){
+  const sn = wb.SheetNames.find(n=>norm(n)==="metingen");
+  const rows = sheetRows(wb, sn);
+  let date=null, klas="", hr=-1, nameCol=-1;
+  for(let i=0;i<Math.min(rows.length,10);i++){
+    const r = rows[i]||[], a = norm(r[0]);
+    if(a==="datum"){ const v=r[1];
+      if(typeof v==="number"){ const d=XLSX.SSF.parse_date_code(v); if(d) date=`${d.y}-${String(d.m).padStart(2,"0")}-${String(d.d).padStart(2,"0")}`; }
+      else { const s=clean(v); let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/); if(m) date=`${m[1]}-${m[2].padStart(2,"0")}-${m[3].padStart(2,"0")}`;
+        m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/); if(m) date=`${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`; } }
+    if(a==="klas") klas = clean(r[1]);
+    const c = r.findIndex(v=>["leerling","naam"].includes(norm(v))); if(c>=0 && hr<0){ hr=i; nameCol=c; }
+  }
+  if(hr<0) return null;
+  date = date || dateFromName(fileName) || new Date().toISOString().slice(0,10);
+  const header = rows[hr], absentCol = header.findIndex(v=>norm(v)==="afwezig");
+  const cols = [];
+  header.forEach((v,ci)=>{
+    if(ci===nameCol || ci===absentCol || !clean(v)) return;
+    let {rubric, criterion} = splitHeader(v);
+    let unit = ""; const m = criterion.match(/^(.*?)\s*\(([^)]+)\)\s*$/); if(m){ criterion=m[1].trim(); unit=m[2].trim(); }
+    if(!rubric){ rubric = criterion; criterion = "Hoeveelheid"; }
+    cols.push({ci, sport:rubric, name:criterion, unit, key: norm(criterion)});
+  });
+  const students = [];
+  rows.slice(hr+1).forEach(r=>{
+    const name = clean(r[nameCol]); if(!name) return;
+    const absent = absentCol>=0 && ["ja","j","x","1","true","afwezig"].includes(norm(r[absentCol]));
+    const qty = {};
+    cols.forEach(c=>{ const raw=r[c.ci]; if(raw===""||raw==null) return; const v = +String(raw).replace(",", ".").replace(/[^\d.\-]/g,""); if(isNaN(v)) return;
+      (qty[c.sport] ||= {})[c.key] = {v, name:c.name, unit:c.unit}; });
+    students.push({name, absent, qty});
+  });
+  return { id:uid(), kind:"metingen", fileName, date, schoolYear: schoolYearOf(date), klas, title: "Meetblad", sportNames:[...new Set(cols.map(c=>c.sport))], measures: cols.map(({ci,...c})=>c), students };
+}
+
+/* Zet een ruwe waarde uit een resultatenbestand om naar een niveau (0 = hoogste). */
+function rawToLevel(raw, rub, critName){
+  const L = rub.levels.length;
+  if(typeof raw==="string" && isNaN(parseFloat(raw.replace(",", ".")))){
+    const li = rub.levels.findIndex(l=>norm(l)===norm(raw)); return li>=0 ? li : null;
+  }
+  const v = +String(raw).replace(",", "."); if(isNaN(v)) return null;
+  if(rub.mode==="auto"){
+    const ci = critIndex(rub, critName); const pts = rub.points[ci] || rub.levels.map((_,n)=>L-1-n);
+    let best=null, bd=1e9; pts.forEach((p,n)=>{ const d=Math.abs(+p - v); if(d<bd){bd=d;best=n;} }); return best;
+  }
+  // modus 'geen' of 'handmatig': rubriektool exporteert hoogste niveau = L ... laagste = 1
+  const li = L - Math.round(v); return li>=0 && li<L ? li : null;
+}
+
+async function handleFiles(files){
+  const msgs=[], errs=[], warns=[];
+  const parsed = [];
+  for(const f of files){
+    try{
+      const wb = XLSX.read(await readFile(f), {type:"array"});
+      if(isSession(wb)){ const m = parseSession(wb, f.name); parsed.push(m); msgs.push(`Sessie: ${f.name} – ${m.sportNames.join(", ")} (${m.students.length} leerlingen)`); continue; }
+      if(wb.SheetNames.some(n=>norm(n)==="metingen")){ const m = parseMeasurements(wb, f.name); if(m){ parsed.push(m); msgs.push(`Meetblad: ${f.name} – ${m.measures.map(x=>x.sport+": "+x.name).join(", ")} (${m.students.length} leerlingen)`); continue; } }
+      const res = resultsSheet(wb);
+      if(res){ const m = parseResults(wb, f.name, f.lastModified); parsed.push(m); msgs.push(`Resultaten: ${f.name} – ${m.sportNames.join(", ")} (${m.students.length} leerlingen)`); continue; }
+      const rubs = parseRubricWorkbook(wb);
+      if(rubs.length){ const d = dateFromName(f.name) || new Date().toISOString().slice(0,10); rubs.forEach(r=>addToLibrary(r, d)); msgs.push(`Rubriek: ${rubs.map(r=>r.name).join(", ")}`); continue; }
+      errs.push(`${f.name}: geen rubriek, sessie of resultaten herkend.`);
+    }catch(e){ console.error(e); errs.push(`${f.name}: kon het bestand niet lezen.`); }
+  }
+  for(const m of parsed){
+    const prev = state.moments.find(x=>x.fileName===m.fileName);
+    if(prev){ m.klas = m.klas || prev.klas; m.schoolYear = prev.schoolYear; state.moments = state.moments.filter(x=>x!==prev); }
+    state.moments.push(m);
+  }
+  state.moments.sort((a,b)=>a.date.localeCompare(b.date));
+  save(); renderAll();
+  const missing = missingRubrics();
+  if(missing.length) warns.push(`Rubriek ontbreekt voor: ${missing.join(", ")}. Laad het bestand LO-rubrics.xlsx of een sessiebestand met die rubriek op.`);
+  $("#loadMsg").innerHTML = (msgs.length?`<div class="msg info">${msgs.map(esc).join("<br>")}</div>`:"")
+    + (warns.length?`<div class="msg warn">${warns.map(esc).join("<br>")}</div>`:"")
+    + (errs.length?`<div class="msg err">${errs.map(esc).join("<br>")}</div>`:"");
+}
+function missingRubrics(){
+  const s = new Set();
+  state.moments.filter(m=>m.kind==="resultaten").forEach(m=>m.sportNames.forEach(n=>{ if(!findRubric(n)) s.add(n); }));
+  return [...s];
+}
+
+/* ================= Opbouw per leerling ================= */
+function canonical(k){ let g=0; while(state.aliases[k] && g++<20) k = state.aliases[k]; return k; }
+
+/* Geeft voor een moment+leerling per sport {absent} of {crit:{critNorm:{li,L,levels}}, total} */
+function sportsFor(moment, stu){
+  if(moment.kind==="metingen"){
+    const out = {};
+    moment.sportNames.forEach(n=>{ const k = sportKey(n);
+      if(stu.absent) out[k] = {absentQty:true};
+      else if(stu.qty[n]) out[k] = {qty: stu.qty[n]}; });
+    return out;
+  }
+  if(moment.kind==="sessie"){ const out={}; for(const [k,d] of Object.entries(stu.sports)) out[k] = d.absent ? {absentEval:true} : d; return out; }
+  const out = {};
+  for(const [rname, e] of Object.entries(stu.raw||{})){
+    const rub = findRubric(rname); if(!rub) continue;
+    const sk = norm(rub.name);
+    if(stu.absent){ out[sk] = {absentEval:true}; continue; }
+    const crit = {};
+    for(const [cname, v] of Object.entries(e.crit)){ const li = rawToLevel(v, rub, cname); if(li!=null) crit[norm(cname)] = {li, L:rub.levels.length, levels:rub.levels}; }
+    out[sk] = {crit, total: e.total};
+  }
+  if(stu.absent) moment.sportNames.forEach(n=>{ const r=findRubric(n); if(r) out[norm(r.name)] = {absentEval:true}; });
+  return out;
+}
+
+function buildStudents(){
+  const map = new Map();
+  for(const m of state.moments){
+    for(const s of m.students){
+      const raw = norm(s.name), key = canonical(raw);
+      if(!map.has(key)) map.set(key, {key, names:new Set(), rawKeys:new Set(), entries:[]});
+      const st = map.get(key); st.names.add(s.name); st.rawKeys.add(raw);
+      const sports = sportsFor(m, s);
+      for(const [sk, data] of Object.entries(sports)) st.entries.push({sk, moment:m, data});
+    }
+  }
+  const list = [...map.values()].map(st=>{
+    // nieuwste schrijfwijze van de naam
+    for(const m of [...state.moments].reverse()){ const f = m.students.find(s=>canonical(norm(s.name))===st.key); if(f){ st.display=f.name; break; } }
+    st.bySport = {};
+    for(const e of st.entries) (st.bySport[e.sk] ||= []).push(e);
+    for(const sk in st.bySport){
+      // zelfde datum: evaluatie en meetblad samenvoegen; sessie wint van resultaten
+      const byDate = new Map(), rank = k => k==="sessie"?2:k==="resultaten"?1:0;
+      st.bySport[sk].forEach(e=>{
+        const p = byDate.get(e.moment.date);
+        if(!p){ byDate.set(e.moment.date, {sk, moment:e.moment, data:{...e.data}}); return; }
+        const d = p.data, n = e.data;
+        if(n.qty) d.qty = {...(d.qty||{}), ...n.qty};
+        if(n.absentQty) d.absentQty = true;
+        if(e.moment.kind!=="metingen" && (rank(e.moment.kind) > rank(p.moment.kind) || !d.crit)){
+          if(n.crit){ d.crit = n.crit; d.total = n.total; delete d.absentEval; }
+          if(n.absentEval && !d.crit) d.absentEval = true;
+          if(rank(e.moment.kind) > rank(p.moment.kind)) p.moment = e.moment;
+        }
+      });
+      st.bySport[sk] = [...byDate.values()].sort((a,b)=>a.moment.date.localeCompare(b.moment.date));
+    }
+    st.years = [...new Set(st.entries.map(e=>e.moment.schoolYear))].sort();
+    return st;
+  });
+  list.sort((a,b)=>a.display.localeCompare(b.display,"nl"));
+  return list;
+}
+
+function allSports(){
+  const seen = new Map();
+  const get = (n)=>{ const r = findRubric(n); const k = r ? norm(r.name) : norm(n); if(!seen.has(k)) seen.set(k, {key:k, name: r ? r.name : n, rub:r, moments:0, measures:[]}); return seen.get(k); };
+  Object.values(state.library).forEach(r=>get(r.name));
+  state.moments.forEach(m=>m.sportNames.forEach(n=>{ const s = get(n); s.moments++;
+    if(m.kind==="metingen") m.measures.filter(x=>x.sport===n).forEach(x=>{ if(!s.measures.some(y=>y.key===x.key)) s.measures.push({key:x.key, name:x.name, unit:x.unit}); }); }));
+  return [...seen.values()].sort((a,b)=>a.name.localeCompare(b.name,"nl"));
+}
+function measureCell(s){
+  const cfg = state.sports[s.key] || {};
+  const found = s.measures.map(m=>`<div style="margin-bottom:4px"><span class="pill">${esc(m.name)}${m.unit?" · "+esc(m.unit):""}</span>
+     <label class="small" style="white-space:nowrap"><input type="checkbox" class="chk" data-lower="${esc(s.key+"||"+m.key)}" ${state.sports[s.key]?.lower?.[m.key]?"checked":""}> lager is beter</label></div>`).join("");
+  const dflt = s.measures[0];
+  return `${found}<div class="row" style="gap:4px;flex-wrap:nowrap">
+    <input type="text" data-qname="${esc(s.key)}" value="${esc(cfg.qName ?? (dflt?dflt.name:""))}" placeholder="bv. Aantal sprongen" style="min-width:110px">
+    <input type="text" data-qunit="${esc(s.key)}" value="${esc(cfg.qUnit ?? (dflt?dflt.unit:""))}" placeholder="eenheid" style="width:80px"></div>`;
+}
+function downloadTemplate(){
+  const sports = selectedSports().length ? selectedSports() : allSports();
+  const cols = sports.map(sp=>{ const c = state.sports[sp.key]||{}; const d = sp.measures[0];
+    const name = (c.qName ?? d?.name ?? "").trim(); const unit = (c.qUnit ?? d?.unit ?? "").trim();
+    return name ? `${sp.name} – ${name}${unit?` (${unit})`:""}` : null; }).filter(Boolean);
+  if(!cols.length){ alert("Vul eerst bij minstens één sport in wat je meet (bv. Aantal sprongen · sprongen)."); return; }
+  const date = /^\d{4}-\d{2}-\d{2}$/.test($("#tplDate").value.trim()) ? $("#tplDate").value.trim() : new Date().toISOString().slice(0,10);
+  const studs = selectedStudents().map(s=>s.display);
+  const aoa = [["Datum", date], ["Klas", $("#tplKlas").value.trim()], [], ["Leerling","Afwezig",...cols], ...studs.map(n=>[n,"Nee"])];
+  for(let i=0;i<30-studs.length;i++) aoa.push(["",""]);
+  const ws = XLSX.utils.aoa_to_sheet(aoa); ws["!cols"] = [{wch:28},{wch:10},...cols.map(c=>({wch:Math.max(18,c.length+2)}))];
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Metingen");
+  XLSX.writeFile(wb, `${date}_Meetblad.xlsx`);
+}
+
+/* ================= Weergave ================= */
+let STUDENTS = [];
+function levelPills(levels){ return levels.map((l,i)=>`<span class="pill lv" style="background:${levelColor(i,levels.length)}">${esc(l)}</span>`).join(""); }
+function renderSports(){
+  const sports = allSports();
+  if(!sports.length){ $("#sportList").innerHTML = `<div class="empty">Nog geen evaluaties opgeladen.</div>`; return; }
+  $("#sportList").innerHTML = `<table><thead><tr><th></th><th>Sport / rubriek</th><th>Niveaus</th><th>Criteria</th><th>Hoeveelheid (meting · eenheid)</th><th>Boodschap bij deze sport</th></tr></thead><tbody>${
+    sports.map(s=>{
+      const cfg = state.sports[s.key] || {};
+      return `<tr><td style="width:34px"><input type="checkbox" class="chk" data-sport="${esc(s.key)}" ${cfg.off?"":"checked"} ${(s.rub||s.measures.length)?"":"disabled"}></td>
+        <td class="name">${esc(s.name)}<br><span class="muted small" style="font-weight:400">${s.moments} bestand(en)</span></td>
+        <td>${s.rub ? levelPills(s.rub.levels) : s.measures.length ? `<span class="pill">geen rubriek</span>` : `<span class="pill warn">rubriek ontbreekt</span>`}</td>
+        <td class="small">${s.rub ? s.rub.criteria.map(c=>esc(c.name)).join("<br>") : "<span class='muted'>enkel metingen</span>"}</td>
+        <td class="small" style="min-width:190px">${measureCell(s)}</td>
+        <td><textarea class="sport-msg" data-sportmsg="${esc(s.key)}" placeholder="bv. Knap hoe je dit jaar het touw leerde draaien!">${esc(cfg.msg||"")}</textarea></td></tr>`;
+    }).join("")}</tbody></table>`;
+}
+function renderMoments(){
+  if(!state.moments.length){ $("#momentList").innerHTML = `<div class="empty">Nog geen evaluaties opgeladen.</div>`; return; }
+  $("#momentList").innerHTML = `<table><thead><tr><th>Evaluatie</th><th>Datum</th><th>Schooljaar</th><th>Klas</th><th></th></tr></thead><tbody>${
+    state.moments.map(m=>`<tr>
+      <td><b>${esc(m.title||m.fileName)}</b> <span class="pill">${m.kind}</span><br>
+        <span class="muted small">${esc(m.fileName)} • ${m.students.length} leerlingen • ${m.sportNames.map(n=>`<span class="pill ${findRubric(n)?"":"warn"}">${esc(n)}</span>`).join("")}</span></td>
+      <td>${fmtDate(m.date)}</td>
+      <td><input type="text" class="sm" data-m="${m.id}" data-f="schoolYear" value="${esc(m.schoolYear)}"></td>
+      <td><input type="text" class="sm" data-m="${m.id}" data-f="klas" value="${esc(m.klas)}" placeholder="bv. 3de lj"></td>
+      <td style="width:40px"><button class="ghost" data-delm="${m.id}" title="Verwijderen">✕</button></td></tr>`).join("")}</tbody></table>`;
+}
+function renderStudents(){
+  STUDENTS = buildStudents();
+  if(!STUDENTS.length){ $("#studentList").innerHTML = `<div class="empty">Laad evaluaties op om de leerlingen te zien.</div>`; updateCount(); return; }
+  const q = norm($("#filter").value);
+  const sportName = k => (state.library[k]?.name) || k;
+  const opts = STUDENTS.map(s=>`<option value="${esc(s.key)}">${esc(s.display)}</option>`).join("");
+  $("#studentList").innerHTML = `<table><thead><tr><th></th><th>Leerling</th><th>Sporten</th><th>Opmerking</th><th>Koppelen</th></tr></thead><tbody>${
+    STUDENTS.filter(s=>!q || norm(s.display).includes(q)).map(s=>{
+      const merged = [...s.rawKeys].some(k=>k!==s.key);
+      return `<tr>
+        <td style="width:34px"><input type="checkbox" class="chk" data-sel="${esc(s.key)}" ${state.deselected[s.key]?"":"checked"}></td>
+        <td class="name">${esc(s.display)}${s.names.size>1?`<br><span class="muted small" style="font-weight:400">ook: ${esc([...s.names].filter(n=>n!==s.display).join(", "))}</span>`:""}</td>
+        <td class="small">${Object.entries(s.bySport).map(([k,es])=>`<span class="pill">${esc(sportName(k))} · ${es.length}×</span>`).join("")}</td>
+        <td><input type="text" data-note="${esc(s.key)}" value="${esc(state.notes[s.key]||"")}" placeholder="Persoonlijke opmerking…" style="min-width:170px"></td>
+        <td style="min-width:170px">${merged
+          ? `<button class="ghost" data-unmerge="${esc(s.key)}">Koppeling ongedaan maken</button>`
+          : `<select data-merge="${esc(s.key)}"><option value="">Zelfde leerling als…</option>${opts.replace(`value="${esc(s.key)}"`,`value="${esc(s.key)}" disabled`)}</select>`}</td></tr>`;
+    }).join("")}</tbody></table>`;
+  updateCount();
+}
+function selectedStudents(){ return STUDENTS.filter(s=>!state.deselected[s.key]); }
+function selectedSports(){ return allSports().filter(s=>(s.rub||s.measures.length) && !(state.sports[s.key]?.off)); }
+function pagesToMake(){
+  const sports = selectedSports(), studs = selectedStudents(), pages=[];
+  if(state.settings.order==="sport") sports.forEach(sp=>studs.forEach(st=>{ if(hasData(st,sp.key)) pages.push({st, sp}); }));
+  else studs.forEach(st=>sports.forEach(sp=>{ if(hasData(st,sp.key)) pages.push({st, sp}); }));
+  return pages;
+}
+function hasData(st, sk){ return (st.bySport[sk]||[]).some(e=>Object.keys(e.data.crit||{}).length || e.data.total || Object.keys(e.data.qty||{}).length); }
+function updateCount(){
+  const n = pagesToMake().length;
+  $("#studentCount").textContent = STUDENTS.length ? `${selectedStudents().length} van ${STUDENTS.length} leerlingen geselecteerd` : "";
+  $("#pageCount").textContent = n ? `${n} pagina's` : "";
+  $("#btnPreview").disabled = !n; $("#btnDownload").disabled = !n;
+}
+function renderSettings(){
+  const S = state.settings;
+  $("#school").value=S.school; $("#teacher").value=S.teacher; $("#message").value=S.message;
+  $("#showNext").checked=S.showNext; $("#showNoteBox").checked=S.showNoteBox; $("#showTotal").checked=S.showTotal; $("#techScale").value=S.techScale; $("#order").value=S.order;
+}
+function renderAll(){ renderSports(); renderMoments(); renderStudents(); }
+
+/* ================= Kleuren ================= */
+const PALETTES = {
+  1:["#1b7f5a"], 2:["#1b7f5a","#d9614c"], 3:["#1b7f5a","#e0a526","#d9614c"],
+  4:["#1b7f5a","#5aa85f","#e0a526","#d9614c"], 5:["#1b7f5a","#5aa85f","#e0a526","#e5803a","#d9614c"],
+  6:["#14684a","#1b7f5a","#5aa85f","#e0a526","#e5803a","#d9614c"]
+};
+const STOPS = [[27,127,90],[90,168,95],[224,165,38],[217,97,76]];
+function levelColor(li, L){
+  if(PALETTES[L]) return PALETTES[L][li];
+  const t = L<=1 ? 0 : li/(L-1);
+  const x = t*(STOPS.length-1), i = Math.min(Math.floor(x), STOPS.length-2), f = x-i;
+  const c = STOPS[i].map((v,k)=>Math.round(v+(STOPS[i+1][k]-v)*f));
+  return "#"+c.map(v=>v.toString(16).padStart(2,"0")).join("");
+}
+function tint(hex, f){ const c=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)); return c.map(v=>Math.round(v+(255-v)*f)); }
+
+/* Niveau van een oudere rubriekversie omzetten naar de huidige niveaus */
+function mapLevel(e, rub){
+  const L = rub.levels.length;
+  if(e.levels){ const byName = rub.levels.findIndex(l=>norm(l)===norm(e.levels[e.li])); if(byName>=0) return byName; }
+  if(e.L===L) return e.li;
+  return Math.round(e.li/(Math.max(e.L,2)-1)*(L-1));
+}
+
+/* ================= PDF ================= */
+function pdfText(s){ return String(s??"").replace(/[‘’‚]/g,"'").replace(/[“”„]/g,'"').replace(/[–—]/g,"-").replace(/…/g,"...").replace(/ /g," ").replace(/[^\x00-\xFF€]/g,""); }
+function descLines(d){ return pdfText(d).split(/\n+/).map(l=>l.replace(/^\s*[-•*]\s*/,"").trim()).filter(Boolean); }
+
+function drawPage(doc, st, sp, pageNo, pageTotal){
+  const W=210, H=297, M=14, S=state.settings, rub=sp.rub;
+  const navy=[18,50,74], blue=[18,107,140], ink=[23,43,58], muted=[93,111,123], line=[219,227,233];
+  const L = rub ? rub.levels.length : 0;
+  const allEntries = st.bySport[sp.key] || [];
+  // grafieken per criterium: enkel momenten met een rubriekevaluatie
+  const entries = rub ? allEntries.filter(e=>(e.data.crit && Object.keys(e.data.crit).length) || e.data.absentEval) : [];
+  const last = [...allEntries].reverse().find(e=>!e.data.absentEval && !e.data.absentQty) || allEntries[allEntries.length-1];
+  const lastM = last.moment;
+  const moments = entries.map(e=>e.moment);
+
+  // criteria: volgorde van de rubriek, daarna eventuele oude criteria
+  const critKeys = rub ? rub.criteria.map(c=>norm(c.name)) : [];
+  entries.forEach(e=>Object.keys(e.data.crit||{}).forEach(k=>{ if(!critKeys.includes(k)) critKeys.push(k); }));
+  const crits = critKeys.filter(k=>entries.some(e=>e.data.crit && e.data.crit[k]) ).map(k=>{
+    const ci = rub.criteria.findIndex(c=>norm(c.name)===k);
+    return {key:k, ci, name: ci>=0 ? rub.criteria[ci].name : k};
+  });
+
+  // ---- kop
+  doc.setFillColor(...navy); doc.rect(0,0,W,36,"F");
+  doc.setFillColor(...blue); doc.rect(0,36,W,1.6,"F");
+  doc.setTextColor(176,214,232); doc.setFont("helvetica","bold"); doc.setFontSize(9.5);
+  doc.text(pdfText("GROEIRAPPORT LO  -  " + sp.name.toUpperCase()), M, 11, {maxWidth:W-2*M});
+  doc.setTextColor(255,255,255); doc.setFontSize(22);
+  doc.text(pdfText(st.display), M, 21, {maxWidth:W-2*M});
+  doc.setFont("helvetica","normal"); doc.setFontSize(10); doc.setTextColor(214,234,246);
+  doc.text([S.school, lastM.klas, "schooljaar "+lastM.schoolYear, S.teacher ? "LO: "+S.teacher : ""].filter(Boolean).map(pdfText).join("   -   "), M, 30);
+  // sporticoon: oplopende balkjes
+  for(let k=0;k<4;k++){ doc.setFillColor(255,255,255); const bh=4+k*3.2; doc.roundedRect(W-M-24+k*6, 26-bh, 4, bh, 0.8, 0.8, "F"); }
+
+  // ---- legende
+  let y = 45;
+  doc.setFontSize(8.5); doc.setTextColor(...muted); if(rub) doc.text("Niveaus:", M, y);
+  let lx = M+15;
+  if(rub) rub.levels.forEach((l,li)=>{ doc.setFillColor(levelColor(li,L)); doc.circle(lx+1.6,y-1.1,1.6,"F"); doc.setTextColor(...ink); doc.text(pdfText(l), lx+4.5, y); lx += doc.getTextWidth(pdfText(l))+10; });
+  doc.setTextColor(...muted);
+  const yrs = [...new Set(moments.map(m=>m.schoolYear))];
+  const allYrs = [...new Set(allEntries.map(e=>e.moment.schoolYear))];
+  doc.text(allYrs.length>1 ? `Evolutie over ${allYrs.length} schooljaren` : "Eerste schooljaar", W-M, y, {align:"right"});
+
+  // ---- ruimte
+  const note = (state.notes[st.key]||"").trim(), sMsg = (state.sports[sp.key]?.msg||"").trim(), gMsg = S.message.trim();
+  const footerH = (S.showNoteBox || note || sMsg || gMsg) ? 38 : 6;
+  let top = 51;
+  const bottom = H - M - footerH;
+  if(S.showTotal || !rub){ top = drawGeneral(doc, sp, rub, allEntries, top, crits.length ? 40 : Math.min(70, bottom-top)) ; if(top>51) top += 4; }
+  const n = Math.max(crits.length,1), gap = 4;
+  const blockH = Math.min(68, (bottom-top-gap*(n-1))/n);
+  const compact = blockH < 44;
+  const multiInYear = yrs.some(y=>moments.filter(m=>m.schoolYear===y).length>1);
+
+  crits.forEach((c,i)=>{
+    const by = top + i*(blockH+gap);
+    doc.setDrawColor(...line); doc.setLineWidth(0.3); doc.roundedRect(M, by, W-2*M, blockH, 2.5, 2.5, "S");
+    doc.setFont("helvetica","bold"); doc.setFontSize(compact?10:11.5); doc.setTextColor(...navy);
+    doc.text(pdfText(c.name), M+4, by+(compact?5.5:7), {maxWidth: 120});
+
+    // grafiek
+    const gx=M+4, gw=86, gy=by+(compact?8:11);
+    const axisH = multiInYear ? (compact?5.6:7) : (compact?3.2:4.2);
+    const gh = blockH - (gy-by) - axisH - 1.5;
+    const labelW = 19, px0 = gx+labelW, pw = gw-labelW, rowH = gh/L;
+    rub.levels.forEach((l,li)=>{
+      const ry = gy+li*rowH;
+      doc.setFillColor(...tint(levelColor(li,L), li%2?0.9:0.86)); doc.rect(px0, ry, pw, rowH, "F");
+      doc.setFont("helvetica","normal"); doc.setFontSize(Math.min(compact?6.3:7.3, rowH*2.4)); doc.setTextColor(...muted);
+      doc.text(pdfText(l), px0-1.5, ry+rowH/2+1, {align:"right", maxWidth: labelW-2});
+    });
+    const N = entries.length, colW = pw/N, pts=[];
+    entries.forEach((e,k)=>{
+      const cx = px0+colW*(k+0.5);
+      if(k>0){ const newYear = e.moment.schoolYear!==entries[k-1].moment.schoolYear;
+        doc.setDrawColor(255,255,255); doc.setLineWidth(newYear?0.7:0.25); doc.line(px0+colW*k, gy, px0+colW*k, gy+gh); }
+      const v = e.data.crit?.[c.key];
+      if(v) pts.push({x:cx, y: gy+rowH*(mapLevel(v,rub)+0.5), li: mapLevel(v,rub), k});
+      else if(e.data.absentEval){ doc.setFillColor(255,255,255); doc.roundedRect(cx-Math.min(6.5,colW/2-0.5), gy+gh-4.6, Math.min(13,colW-1), 3.6, 1, 1, "F");
+        doc.setFont("helvetica","italic"); doc.setFontSize(colW<12?5:6.3); doc.setTextColor(...muted); doc.text(colW<10?"afw.":"afwezig", cx, gy+gh-2, {align:"center"}); }
+    });
+    if(pts.length>1){ doc.setDrawColor(...navy); doc.setLineWidth(0.7);
+      for(let k=1;k<pts.length;k++){ doc.setLineDashPattern(pts[k].k-pts[k-1].k>1?[1.2,1]:[],0); doc.line(pts[k-1].x,pts[k-1].y,pts[k].x,pts[k].y); }
+      doc.setLineDashPattern([],0); }
+    const r = Math.min(compact?2.1:2.8, rowH*0.38, colW*0.3);
+    pts.forEach((p,k)=>{ doc.setFillColor(levelColor(p.li,L)); doc.setDrawColor(255,255,255); doc.setLineWidth(0.6); doc.circle(p.x,p.y, k===pts.length-1?r*1.15:r*0.9, "FD"); });
+    drawAxis(doc, entries, px0, pw, gy+gh, compact, multiInYear, muted);
+
+    // tekst rechts
+    const tx = M+4+gw+6, tw = W-M-4-tx;
+    let cur=null, prev=null;
+    for(let k=entries.length-1;k>=0;k--){ const v = entries[k].data.crit?.[c.key]; if(v){ if(!cur) cur=v; else { prev=v; break; } } }
+    let ty = by+(compact?5.5:7);
+    if(!cur) return;
+    const cli = mapLevel(cur,rub), col = levelColor(cli,L);
+    doc.setFont("helvetica","bold"); doc.setFontSize(compact?7.5:8.5);
+    const badge = pdfText(rub.levels[cli]).toUpperCase(), bw = doc.getTextWidth(badge)+5;
+    doc.setFillColor(col); doc.roundedRect(W-M-4-bw, ty-3.6, bw, 5, 1.2, 1.2, "F");
+    doc.setTextColor(255,255,255); doc.text(badge, W-M-4-bw/2, ty, {align:"center"});
+    if(prev){
+      const diff = mapLevel(prev,rub) - cli, gxI = W-M-4-bw-3;
+      doc.setFont("helvetica","normal"); doc.setFontSize(compact?6.8:7.5);
+      let txt, rgb;
+      if(diff>0){ txt="gegroeid"; rgb=[27,127,90]; doc.setFillColor(...rgb); doc.triangle(gxI-2.2,ty-0.2,gxI+0.2,ty-0.2,gxI-1,ty-3.2,"F"); }
+      else if(diff===0){ txt = cli===0?"blijft top":"stabiel"; rgb=muted; doc.setFillColor(...rgb); doc.rect(gxI-2.2,ty-1.9,2.4,0.9,"F"); }
+      else { txt="opletten"; rgb=[184,85,15]; doc.setFillColor(...rgb); doc.triangle(gxI-2.2,ty-3.2,gxI+0.2,ty-3.2,gxI-1,ty-0.2,"F"); }
+      doc.setTextColor(...rgb); doc.text(txt, gxI-3.4, ty, {align:"right"});
+    }
+    const crDef = c.ci>=0 ? rub.criteria[c.ci] : null;
+    const desc = crDef ? descLines(crDef.desc[cli]) : [];
+    const nextDesc = (S.showNext && crDef && cli>0) ? descLines(crDef.desc[cli-1]) : [];
+    const nextName = cli>0 ? rub.levels[cli-1] : "";
+    const availH = by+blockH-3-(ty+3);
+    const measure = fs => { doc.setFontSize(fs); const lh=fs*0.42;
+      const a = desc.flatMap(d=>doc.splitTextToSize(d,tw-4)).length, b = nextDesc.flatMap(d=>doc.splitTextToSize(d,tw-4)).length;
+      return {lh, h:(desc.length?lh*1.25+a*lh:0)+(nextDesc.length?1.5+lh*1.25+b*lh:0)+(cli===0&&S.showNext?lh*2.4:0)}; };
+    let fs = compact?7.6:8.6, F = measure(fs);
+    while(F.h>availH && fs>5.8){ fs-=0.3; F=measure(fs); }
+    let yy = ty+4.2;
+    const list = (title, items, rgb) => {
+      doc.setFont("helvetica","bold"); doc.setFontSize(fs); doc.setTextColor(...rgb); doc.text(pdfText(title), tx, yy); yy += F.lh*1.25;
+      doc.setFont("helvetica","normal"); doc.setTextColor(...ink);
+      items.forEach(it=>doc.splitTextToSize(it,tw-4).forEach((l,j)=>{ if(yy>by+blockH-2.2) return; if(j===0){ doc.setFillColor(...rgb); doc.circle(tx+0.9, yy-F.lh*0.32, 0.45, "F"); } doc.text(l, tx+3, yy); yy+=F.lh; }));
+    };
+    if(desc.length) list("Wat ik nu kan:", desc, navy);
+    else { doc.setFont("helvetica","normal"); doc.setFontSize(fs); doc.setTextColor(...ink); doc.text(pdfText(`Niveau: ${rub.levels[cli]}`), tx, yy); yy+=F.lh*1.4; }
+    if(nextDesc.length && yy<by+blockH-6){ yy+=1.5; list(`Mijn volgende stap (${nextName}):`, nextDesc, blue); }
+    if(cli===0 && S.showNext && yy<by+blockH-4){ yy+=1.2; doc.setFont("helvetica","bold"); doc.setFontSize(fs); doc.setTextColor(27,127,90); doc.text("Hoogste niveau bereikt - proficiat!", tx, yy); }
+  });
+
+  // ---- boodschap
+  if(footerH>10){
+    const fy = H-M-footerH+4, boxH = footerH-6;
+    doc.setFillColor(234,243,248); doc.roundedRect(M, fy, W-2*M, boxH, 2.5, 2.5, "F");
+    doc.setFont("helvetica","bold"); doc.setFontSize(9); doc.setTextColor(...navy); doc.text("Boodschap van je leerkracht", M+4, fy+6);
+    doc.setFont("helvetica","normal"); doc.setFontSize(8.8); doc.setTextColor(...ink);
+    const txt = [sMsg, gMsg, note].filter(Boolean).map(pdfText).join("\n");
+    let ly = fy+11;
+    if(txt) doc.splitTextToSize(txt, W-2*M-8).slice(0,5).forEach(l=>{ doc.text(l, M+4, ly); ly+=4; });
+    if(S.showNoteBox){ doc.setDrawColor(170,195,212); doc.setLineWidth(0.25); doc.setLineDashPattern([0.8,0.9],0);
+      for(let ry=Math.max(ly+1,fy+13); ry<fy+boxH-2; ry+=6.2) doc.line(M+4, ry, W-M-4, ry); doc.setLineDashPattern([],0); }
+  }
+  doc.setFont("helvetica","normal"); doc.setFontSize(7); doc.setTextColor(150,165,175);
+  doc.text(pdfText(`Laatste evaluatie: ${lastM.title ? lastM.title+", " : ""}${fmtDate(lastM.date)}`), M, H-6, {maxWidth:150});
+  doc.text(`${pageNo}/${pageTotal}`, W-M, H-6, {align:"right"});
+}
+
+/* x-as: per evaluatiemoment, gegroepeerd per schooljaar */
+function drawAxis(doc, entries, px0, pw, yAxis, compact, multiInYear, muted){
+  const N = entries.length, colW = pw/N;
+  doc.setFont("helvetica","normal"); doc.setTextColor(...muted);
+  let yLbl = yAxis + (compact?2.6:3.4);
+  if(multiInYear){
+    doc.setFontSize(compact?5.4:6);
+    entries.forEach((e,k)=>{ const [y,m] = e.moment.date.split("-"); doc.text(MONTHS[+m-1], px0+colW*(k+0.5), yAxis+(compact?2.2:2.8), {align:"center"}); });
+    yLbl = yAxis + (compact?4.9:6.1);
+  }
+  // groepen per schooljaar
+  const groups=[]; entries.forEach((e,k)=>{ const g=groups[groups.length-1]; if(g && g.sy===e.moment.schoolYear){ g.to=k; if(e.moment.klas) g.klas=e.moment.klas; } else groups.push({sy:e.moment.schoolYear, from:k, to:k, klas:e.moment.klas}); });
+  doc.setFontSize(compact?6:6.8);
+  groups.forEach(g=>{
+    const x0 = px0+colW*g.from, x1 = px0+colW*(g.to+1), w = x1-x0, cx=(x0+x1)/2;
+    if(g.to>g.from){ doc.setDrawColor(190,204,214); doc.setLineWidth(0.25); doc.line(x0+1, yLbl-2.2, x1-1, yLbl-2.2); }
+    const sh = shortYear(g.sy);
+    const cands = g.klas ? [`${g.sy} (${g.klas})`, `${sh} (${g.klas})`, `${sh} ${g.klas}`, sh] : [g.sy, sh];
+    const lbl = cands.map(pdfText).find(t=>doc.getTextWidth(t)<=w-1);
+    if(lbl) doc.text(lbl, cx, yLbl, {align:"center"});
+  });
+}
+
+/* ================= Blok "Algemeen": techniek + hoeveelheid per schooljaar ================= */
+const fmtNum = v => { const r = Math.round(v*10)/10; return String(r).replace(".", ","); };
+function techOf(e, rub){
+  if(!rub) return null;
+  const d = e.data;
+  if(d.total && d.total.v!=null && d.total.max && rub.mode!=="none") return {v:+d.total.v, max:+d.total.max};
+  if(!d.crit || !Object.keys(d.crit).length) return null;
+  let v=0, max=0;
+  for(const [ck, c] of Object.entries(d.crit)){
+    const ci = rub.criteria.findIndex(x=>norm(x.name)===ck);
+    const li = mapLevel(c, rub);
+    const pts = (rub.mode==="auto" && ci>=0 && rub.points[ci]) ? rub.points[ci].map(Number) : rub.levels.map((_,n)=>rub.levels.length-1-n);
+    v += pts[li]||0; max += Math.max(...pts);
+  }
+  return max ? {v, max} : null;
+}
+function scaleTech(t){
+  const sc = state.settings.techScale;
+  if(!t || sc==="orig") return t;
+  return {v: t.v/t.max*(+sc), max:+sc};
+}
+/* per schooljaar de laatste gekende waarde */
+function perYear(allEntries, getter){
+  const out = []; const years = [...new Set(allEntries.map(e=>e.moment.schoolYear))].sort();
+  years.forEach(y=>{ let val=null, klas="";
+    allEntries.filter(e=>e.moment.schoolYear===y).forEach(e=>{ if(e.moment.klas) klas = e.moment.klas; const g = getter(e); if(g!=null) val = g; });
+    if(val!=null) out.push({sy:y, klas, val}); });
+  return out;
+}
+function drawGeneral(doc, sp, rub, allEntries, top, cardH){
+  const W=210, M=14, gap=4;
+  const cards = [];
+  if(rub){
+    const series = perYear(allEntries, e=>scaleTech(techOf(e, rub)));
+    if(series.length) cards.push({title:"Techniek", sub: series[0].val.max ? `score op ${series[0].val.max}` : "", series: series.map(x=>({...x, v:x.val.v, max:x.val.max})), unit:"", lower:false, tech:true});
+  }
+  const metas = new Map();
+  allEntries.forEach(e=>Object.entries(e.data.qty||{}).forEach(([k,q])=>{ if(!metas.has(k)) metas.set(k, {name:q.name, unit:q.unit}); }));
+  [...metas.entries()].slice(0, 3 - cards.length).forEach(([k,meta])=>{
+    const series = perYear(allEntries, e=>e.data.qty?.[k]?.v ?? null).map(x=>({...x, v:x.val}));
+    if(series.length) cards.push({title: meta.name, sub: "", series, unit: meta.unit, lower: !!state.sports[sp.key]?.lower?.[k]});
+  });
+  if(!cards.length) return top;
+  const n = cards.length, cw = (W-2*M-gap*(n-1))/n;
+  cards.forEach((c,i)=>drawCard(doc, c, M+i*(cw+gap), top, cw, cardH));
+  return top + cardH;
+}
+function drawCard(doc, c, x, y, w, h){
+  const navy=[18,50,74], blue=[18,107,140], ink=[23,43,58], muted=[93,111,123];
+  doc.setFillColor(246,249,251); doc.setDrawColor(219,227,233); doc.setLineWidth(0.3); doc.roundedRect(x, y, w, h, 2.5, 2.5, "FD");
+  doc.setFont("helvetica","bold"); doc.setFontSize(9.5); doc.setTextColor(...navy);
+  doc.text(pdfText(c.title), x+4, y+6.5, {maxWidth: w-30});
+  doc.setFont("helvetica","normal"); doc.setFontSize(7); doc.setTextColor(...muted);
+  if(c.sub) doc.text(pdfText(c.sub), x+w-4, y+6.5, {align:"right"});
+  const s = c.series, lastV = s[s.length-1];
+  const side = w >= 80;
+  // groot getal
+  const bigX = x+4, bigY = side ? y+18 : y+15.5;
+  doc.setFont("helvetica","bold"); doc.setFontSize(side?20:16); doc.setTextColor(...ink);
+  const big = fmtNum(lastV.v); doc.text(big, bigX, bigY);
+  let bw = doc.getTextWidth(big);
+  doc.setFont("helvetica","normal"); doc.setFontSize(side?9:8); doc.setTextColor(...muted);
+  const suffix = c.tech ? `/${lastV.max}` : (c.unit ? ` ${c.unit}` : "");
+  if(suffix) doc.text(pdfText(suffix), bigX+bw+0.8, bigY);
+  // verschil met vorig jaar
+  if(s.length>1){
+    const prev = s[s.length-2], diff = lastV.v - prev.v;
+    const good = c.lower ? diff<0 : diff>0, same = Math.abs(diff) < 0.05;
+    const rgb = same ? muted : good ? [27,127,90] : [184,85,15];
+    const pl = prev.klas || prev.sy;
+    const txt = same ? `gelijk aan ${pl}` : `${diff>0?"+":"-"}${fmtNum(Math.abs(diff))}${c.tech?"":(c.unit?" "+c.unit:"")} t.o.v. ${pl}`;
+    doc.setFont("helvetica","bold"); doc.setFontSize(7.3); doc.setTextColor(...rgb);
+    doc.text(pdfText(txt), bigX, bigY+5, {maxWidth: side?38:w-8});
+  } else {
+    doc.setFont("helvetica","normal"); doc.setFontSize(7.3); doc.setTextColor(...muted);
+    doc.text("eerste meting", bigX, bigY+5);
+  }
+  // staafjes per schooljaar
+  const cx0 = side ? x+44 : x+4, cx1 = x+w-4;
+  const cy0 = side ? y+10 : y+24, cy1 = y+h-5;
+  const N = s.length, slot = (cx1-cx0)/N, barW = Math.min(9, slot*0.55);
+  const maxV = c.tech ? lastV.max : Math.max(...s.map(p=>p.v))*1.12 || 1;
+  const chartH = cy1-cy0-4;
+  doc.setDrawColor(200,212,221); doc.setLineWidth(0.3); doc.line(cx0, cy1, cx1, cy1);
+  s.forEach((p,i)=>{
+    const bx = cx0 + slot*(i+0.5) - barW/2, bh = Math.max(0.6, chartH * Math.max(0,p.v)/maxV);
+    const isLast = i===N-1;
+    doc.setFillColor(...(isLast ? blue : [168,201,219])); doc.roundedRect(bx, cy1-bh, barW, bh, 0.8, 0.8, "F");
+    doc.setFont("helvetica", isLast?"bold":"normal"); doc.setFontSize(6.6); doc.setTextColor(...ink);
+    doc.text(fmtNum(p.v), bx+barW/2, cy1-bh-1, {align:"center"});
+    doc.setFont("helvetica","normal"); doc.setFontSize(5.9); doc.setTextColor(...muted);
+    const cands = [p.klas, shortYear(p.sy)].filter(Boolean).map(pdfText);
+    const lbl = cands.find(t=>doc.getTextWidth(t) <= slot-0.6) || "";
+    doc.text(lbl, bx+barW/2, cy1+2.8, {align:"center"});
+  });
+}
+
+function makePdf(){
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({unit:"mm", format:"a4"});
+  const pages = pagesToMake();
+  pages.forEach((p,i)=>{ if(i>0) doc.addPage(); drawPage(doc, p.st, p.sp, i+1, pages.length); });
+  return doc;
+}
+function pdfName(){
+  const sp = selectedSports(), ys = [...new Set(state.moments.map(m=>m.schoolYear))].sort();
+  const what = sp.length===1 ? sp[0].name : "LO";
+  return `Groeirapporten ${what} ${ys[ys.length-1]||""}`.replace(/[^\p{L}\p{N} ._-]/gu," ").replace(/\s+/g," ").trim()+".pdf";
+}
+
+/* ================= Events ================= */
+function wire(){
+  const drop=$("#drop"), fi=$("#fileInput");
+  drop.addEventListener("click", ()=>fi.click());
+  fi.addEventListener("change", e=>{ handleFiles([...e.target.files]); fi.value=""; });
+  ["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev, e=>{ e.preventDefault(); drop.classList.add("over"); }));
+  ["dragleave","drop"].forEach(ev=>drop.addEventListener(ev, e=>{ e.preventDefault(); drop.classList.remove("over"); }));
+  drop.addEventListener("drop", e=>handleFiles([...e.dataTransfer.files]));
+
+  document.addEventListener("click", e=>{
+    const t=e.target;
+    if(t.dataset.delm){ state.moments = state.moments.filter(m=>m.id!==t.dataset.delm); save(); renderAll(); }
+    if(t.dataset.unmerge){ const k=t.dataset.unmerge; for(const a of Object.keys(state.aliases)) if(canonical(a)===k) delete state.aliases[a]; save(); renderStudents(); }
+  });
+  document.addEventListener("change", e=>{
+    const t=e.target;
+    if(t.dataset.m){ const m = state.moments.find(x=>x.id===t.dataset.m); m[t.dataset.f] = t.value.trim(); save(); renderStudents(); }
+    if(t.dataset.sel){ if(t.checked) delete state.deselected[t.dataset.sel]; else state.deselected[t.dataset.sel]=true; save(); updateCount(); }
+    if(t.dataset.sport){ (state.sports[t.dataset.sport] ||= {}).off = !t.checked; save(); updateCount(); }
+    if(t.dataset.lower){ const [sk,mk] = t.dataset.lower.split("||"); const c = (state.sports[sk] ||= {}); (c.lower ||= {})[mk] = t.checked; save(); }
+    if(t.dataset.merge!==undefined && t.value){
+      const from=t.dataset.merge, to=t.value, st=STUDENTS.find(s=>s.key===from);
+      st.rawKeys.forEach(k=>{ if(k!==to) state.aliases[k]=to; });
+      if(state.notes[from] && !state.notes[to]) state.notes[to]=state.notes[from];
+      save(); renderStudents();
+    }
+  });
+  document.addEventListener("input", e=>{
+    const t=e.target;
+    if(t.dataset.note!==undefined){ state.notes[t.dataset.note]=t.value; save(); }
+    if(t.dataset.sportmsg){ (state.sports[t.dataset.sportmsg] ||= {}).msg = t.value; save(); }
+    if(t.dataset.qname){ (state.sports[t.dataset.qname] ||= {}).qName = t.value; save(); }
+    if(t.dataset.qunit){ (state.sports[t.dataset.qunit] ||= {}).qUnit = t.value; save(); }
+  });
+  ["school","teacher","message"].forEach(k=>$("#"+k).addEventListener("input", e=>{ state.settings[k]=e.target.value; save(); }));
+  ["showNext","showNoteBox","showTotal"].forEach(k=>$("#"+k).addEventListener("change", e=>{ state.settings[k]=e.target.checked; save(); }));
+  $("#order").addEventListener("change", e=>{ state.settings.order=e.target.value; save(); });
+  $("#techScale").addEventListener("change", e=>{ state.settings.techScale=e.target.value; save(); });
+  $("#btnTemplate").onclick = downloadTemplate;
+  $("#filter").addEventListener("input", renderStudents);
+  $("#selAll").onclick=()=>{ state.deselected={}; save(); renderStudents(); };
+  $("#selNone").onclick=()=>{ STUDENTS.forEach(s=>state.deselected[s.key]=true); save(); renderStudents(); };
+
+  let lastUrl=null;
+  $("#btnPreview").onclick=()=>{
+    const doc = makePdf(); if(lastUrl) URL.revokeObjectURL(lastUrl);
+    lastUrl = URL.createObjectURL(doc.output("blob"));
+    const f=$("#preview"); f.src=lastUrl; f.style.display="block"; f.scrollIntoView({behavior:"smooth"});
+  };
+  $("#btnDownload").onclick=()=>makePdf().save(pdfName());
+  $("#btnClear").onclick=()=>{
+    if(!confirm("Alle opgeladen evaluaties, rubrieken, opmerkingen en koppelingen wissen uit deze browser?")) return;
+    state = { library:{}, moments:[], settings:state.settings, notes:{}, aliases:{}, deselected:{}, sports:{} };
+    save(); renderAll(); $("#preview").style.display="none"; $("#loadMsg").innerHTML="";
+  };
+}
+
+load(); renderSettings(); renderAll(); wire();
+</script>
+</body>
+</html>
